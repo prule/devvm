@@ -260,6 +260,16 @@ provision:
     permissions: 755
     file: files/bin/blog-serve
 
+  # ---------------------------------------------------------------------------
+  # DATA: `dev <project>`, starts a project's dev server from any directory:
+  # `./run serve` where the repo has a ./run, otherwise `pnpm run dev`.
+  # With no project it lists the ones it can start.
+  # ---------------------------------------------------------------------------
+  - mode: data
+    path: /usr/local/bin/dev
+    permissions: 755
+    file: files/bin/dev
+
   - mode: system
     file: provision/caddy.sh
 

@@ -366,6 +366,17 @@ ssh lima-dev blog-serve
 
 `sudo systemctl start devvm-blog` (or a VM restart) puts it back.
 
+## Starting a project
+
+`dev <project>` (in `/usr/local/bin`) starts a project's dev server from any directory in the VM:
+
+```bash
+dev strength2      # cd ~/projects/current/strength2 && pnpm run dev
+dev                # list the projects it can start
+```
+
+It runs `./run serve` when the repo has an executable `./run`, otherwise `pnpm run dev`. Extra arguments are passed on. Set `PROJECTS_DIR` to look somewhere other than `~/projects/current`.
+
 ## Names for services
 
 Each web service in the VM gets a name on the Mac, all on one port, 8000, so you don't need each service's own port:

@@ -1,0 +1,35 @@
+#!/bin/bash
+# Usage: dev <project> [extra args]   (devvm README, Starting a project)
+# Starts a project's dev server from any directory: `./run serve` where the
+# repo has a ./run, otherwise `pnpm run dev`. No project: lists the choices.
+set -euo pipefail
+root="${PROJECTS_DIR:-$HOME/projects/current}"
+
+startable() {
+  for d in "$root"/*/; do
+    if [ -x "$d/run" ] || grep -qs '"dev":' "$d/package.json"; then
+      basename "$d"
+    fi
+  done
+}
+
+if [ $# -eq 0 ]; then
+  echo "Usage: dev <project> [extra args]. Projects in $root:" >&2
+  startable | sed 's/^/  /' >&2
+  exit 1
+fi
+name="${1%/}"
+shift
+dir="$root/$name"
+if [ ! -d "$dir" ]; then
+  echo "dev: no project at $dir. Run dev with no arguments to list them." >&2
+  exit 1
+fi
+cd "$dir"
+if [ -x ./run ]; then
+  exec ./run serve "$@"
+elif grep -qs '"dev":' package.json; then
+  exec pnpm run dev "$@"
+fi
+echo "dev: $dir has neither an executable ./run nor a \"dev\" script in package.json" >&2
+exit 1
