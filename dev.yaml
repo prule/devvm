@@ -176,7 +176,7 @@ param:
   # renovate: datasource=node-version depName=node
   NODE_VERSION: "26.13.1"
   # renovate: datasource=npm depName=pnpm
-  PNPM_VERSION: "12.21.0"
+  PNPM_VERSION: "12.24.0"
   # renovate: datasource=npm depName=@fission-ai/openspec
   OPENSPEC_VERSION: "1.17.0"
   # renovate: datasource=github-releases depName=supabase/cli extractVersion=^v(?<version>.*)$
