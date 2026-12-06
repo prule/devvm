@@ -1,0 +1,16 @@
+# The start page's project panels (make-bookmarks.sh). Hand-edited.
+# name<TAB>dev names<TAB>live URL<TAB>owner/repo
+# dev names: comma-separated <name>.devvm routes from provision/caddy.sh,
+# shown as http://<name>.devvm:8000/. Leave a column empty to drop that link.
+# Routes in caddy.sh that no row claims (sonar, say) still get a panel.
+
+home-fleet	home-fleet		prule/home-fleet
+intentionhorizon	intentionhorizon	https://intention.vamonossoftware.com/	prule/intentionhorizon
+leave-planner	leave-planner	https://prule.github.io/leave-planner/	prule/leave-planner
+pauls-blog	hugo	https://prule.github.io/pauls-blog/	prule/pauls-blog
+portfolio	portfolio	https://portfolio.vamonossoftware.com/	prule/portfolio
+rss-reader	rss-reader		prule/rss-reader
+rubikscube	rubikscube,rubikscube-3d		prule/rubikscube
+strength	strength		prule/strength
+strength2	strength2		prule/strength2
+video-aggregator	video-aggregator		prule/video-aggregator

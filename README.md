@@ -32,7 +32,8 @@ Two thin clients on the Mac, one box doing the work. No shared folders.
 | `update-vm.sh` | Host-side. Applies the current `dev.yaml` to the existing VM with a restart, no rebuild, and shows the boot's provision warnings. |
 | `setup-github.sh` | Run once in the VM. VM-only SSH key + `gh auth login`. Interactive, so it can't live in `dev.yaml`. |
 | `make-manifest.sh` | Regenerates `repos.tsv`, `worktrees.tsv` and `not-in-git.txt` from a populated checkout. Run on the host. |
-| `make-bookmarks.sh` | Host-side. Writes a start page of every `*.devvm` name, which also imports as Safari bookmarks. See **A start page of links**. |
+| `make-bookmarks.sh` | Host-side. Writes a start page with a panel per project (dev server, live site, GitHub repo), which also imports as Safari bookmarks. See **A start page of links**. |
+| `projects.tsv` | The start page's projects: dev names, live URL and repo for each. Hand-edited. |
 | `clone-all.sh` | Run in the VM. Clones every project from the manifest, adds the worktrees, warns about what git does not cover. |
 | `migrate-repo.sh` | Run in the VM, once per repo. Drops `.devcontainer/`, pins Node, installs deps. |
 | `renovate.json` | Tells Renovate how to find the version pins in `dev.yaml`. See **Bumping the toolchain**. |
@@ -424,13 +425,13 @@ To try a route without a restart, edit `/etc/caddy/Caddyfile` in the VM and run 
 
 ### A start page of links
 
-`./make-bookmarks.sh` (on the Mac) writes `~/Desktop/devvm-bookmarks.html`: a page with a card for each name in `provision/caddy.sh`, in light or dark to match the Mac. Pass a path to write it somewhere else. Rerun it after adding a route.
+`./make-bookmarks.sh` (on the Mac) writes `~/Desktop/devvm-bookmarks.html`: a page with a panel for each project in `projects.tsv`, in light or dark to match the Mac. A panel links to the project's dev server(s) at `http://<name>.devvm:8000`, its live deployment and its GitHub repo; an empty column in `projects.tsv` drops that link. A route in `provision/caddy.sh` that no project claims, such as `sonar`, gets a panel with just its dev link. Pass a path to write the page somewhere else. Rerun it after adding a route or a project, or after a project goes live.
 
 **Open it in every new tab.** In Safari, choose **Settings → General**, set **New tabs open with** (and **New windows open with**, if you like) to **Homepage**, and set **Homepage** to `file:///Users/<you>/Desktop/devvm-bookmarks.html`. Rerunning the script updates the page in place, so there is nothing to redo.
 
 **Or put the links in Safari's own Start Page.** The same file is also a bookmarks file:
 
-1. In Safari, choose **File → Import From → Bookmarks HTML File…** and pick the file. The links land in a new folder, usually **Imported**.
+1. In Safari, choose **File → Import From → Bookmarks HTML File…** and pick the file. The links land in a new folder, usually **Imported**, with a subfolder per project.
 2. Open **Bookmarks → Edit Bookmarks** (⌥⌘B) and drag them into **Favorites**.
 3. Open a new tab, click the settings button at the bottom right, and tick **Favorites**.
 
