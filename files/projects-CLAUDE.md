@@ -9,6 +9,7 @@
 - If the repo has an executable `./run` at its root, use it for setup, serve, build and other project tasks.
 - Formatting and linting are part of the build, so the normal test command does them with no separate step: it formats and auto-fixes first, then fails on what is left. In CI (`CI` is set) it only checks, never rewrites. See Java and JavaScript below.
 - A format-on-commit hook stays as a backstop: Husky + lint-staged where there is a `package.json`, a native Git hook (`core.hooksPath`) in a JVM-only repo. CI runs the same checks as the build.
+- Write commit messages as [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, e.g. `feat: add dev command`, `fix(proxy): route port 5187`. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
 - Pin dependency versions (no floating ranges) and let Renovate bump them.
 - Shell scripts pass `shellcheck`; Dockerfiles pass `hadolint`.
 - Every repo's own GitHub secret scanning with push protection is on (Settings → Advanced Security). Remind the user if a repo you work on does not have it.
