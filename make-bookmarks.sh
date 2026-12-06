@@ -2,7 +2,8 @@
 # Writes a start page with a panel per project in projects.tsv: its dev
 # server(s) at http://<name>.devvm:8000/, its live deployment and its GitHub
 # repo. Every route in provision/caddy.sh that no project claims gets a
-# panel of its own. It is a styled page to open (or set as Safari's
+# panel of its own. Projects with no dev server (apps, libraries, tools) go
+# in a second section, "Other projects". It is a styled page to open (or set as Safari's
 # homepage) and still a Netscape bookmarks file, one folder per project, for
 # File → Import From → Bookmarks HTML File. Run on the Mac:
 #
@@ -36,6 +37,7 @@ projects="$here/projects.tsv"
   body > dl { max-width: 1080px; margin: 0 auto; padding: 24px 24px 72px; display: grid; gap: 16px;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: start; }
   body > dl > dt { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 12px 10px; }
+  h2 { max-width: 1080px; margin: 0 auto; padding: 8px 24px 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
   h3 { margin: 0 8px 8px; font-size: 17px; font-weight: 600; }
   dt dl { display: grid; gap: 2px; }
   /* Link text is the label, so it is what the importer uses as the title; the host is an attribute. */
@@ -60,35 +62,35 @@ HEAD
       function esc(s) { gsub(/&/, "\\&amp;", s); gsub(/</, "\\&lt;", s); gsub(/>/, "\\&gt;", s); gsub(/"/, "\\&quot;", s); return s }
       function host(u) { sub(/^[a-z]+:\/\//, "", u); sub(/\/$/, "", u); return u }
       function link(kind, href, label, h) {
-        printf "    <DT><A HREF=\"%s\" DATA-KIND=\"%s\" DATA-HOST=\"%s\">%s</A>\n", esc(href), kind, esc(h), esc(label)
+        return sprintf("    <DT><A HREF=\"%s\" DATA-KIND=\"%s\" DATA-HOST=\"%s\">%s</A>\n", esc(href), kind, esc(h), esc(label))
       }
       function dev(project, n,   label) {   # rubikscube-3d in rubikscube is "Dev · 3d"
         label = n == project ? "Dev" : "Dev · " (index(n, project "-") == 1 ? substr(n, length(project) + 2) : n)
-        link("dev", "http://" n ".devvm:8000/", label, n ".devvm")
+        return link("dev", "http://" n ".devvm:8000/", label, n ".devvm")
       }
       NR == FNR { route[$1] = 1; order[++routes] = $1; next }   # stdin: the Caddy names
       /^#/ || !NF { next }
+      function panel(name, links) { return sprintf("<DT><H3>%s</H3>\n  <DL><p>\n%s  </DL><p>\n", esc(name), links) }
       {
-        printf "<DT><H3>%s</H3>\n  <DL><p>\n", esc($1)
+        links = ""
         n = split($2, devs, ",")
         for (i = 1; i <= n; i++) {
           if (devs[i] == "") continue
           if (!(devs[i] in route)) printf "make-bookmarks.sh: %s.devvm is not in provision/caddy.sh\n", devs[i] > "/dev/stderr"
           claimed[devs[i]] = 1
-          dev($1, devs[i])
+          links = links dev($1, devs[i])
         }
-        if ($3 != "") link("live", $3, "Live", host($3))
-        if ($4 != "") link("repo", "https://github.com/" $4, "GitHub", $4)
-        print "  </DL><p>"
+        web = links != ""
+        if ($3 != "") links = links link("live", $3, "Live", host($3))
+        if ($4 != "") links = links link("repo", "https://github.com/" $4, "GitHub", $4)
+        if (web) printf "%s", panel($1, links); else other = other panel($1, links)
       }
       END {
         for (i = 1; i <= routes; i++) {
           r = order[i]
-          if (r in claimed) continue
-          printf "<DT><H3>%s</H3>\n  <DL><p>\n", r
-          dev(r, r)
-          print "  </DL><p>"
+          if (!(r in claimed)) printf "%s", panel(r, dev(r, r))
         }
+        if (other != "") printf "</DL><p>\n<H2>Other projects</H2>\n<DL><p>\n%s", other
       }' - "$projects"
   echo '</DL><p>'
 } > "$out"

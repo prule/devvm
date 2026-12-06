@@ -425,7 +425,7 @@ To try a route without a restart, edit `/etc/caddy/Caddyfile` in the VM and run 
 
 ### A start page of links
 
-`./make-bookmarks.sh` (on the Mac) writes `~/Desktop/devvm-bookmarks.html`: a page with a panel for each project in `projects.tsv`, in light or dark to match the Mac. A panel links to the project's dev server(s) at `http://<name>.devvm:8000`, its live deployment and its GitHub repo; an empty column in `projects.tsv` drops that link. A route in `provision/caddy.sh` that no project claims, such as `sonar`, gets a panel with just its dev link. Pass a path to write the page somewhere else. Rerun it after adding a route or a project, or after a project goes live.
+`./make-bookmarks.sh` (on the Mac) writes `~/Desktop/devvm-bookmarks.html`: a page with a panel for each project in `projects.tsv`, in light or dark to match the Mac. A panel links to the project's dev server(s) at `http://<name>.devvm:8000`, its live deployment and its GitHub repo; an empty column in `projects.tsv` drops that link. A route in `provision/caddy.sh` that no project claims, such as `sonar`, gets a panel with just its dev link. Projects with no dev server, such as the macOS apps and libraries, go in an **Other projects** section below, usually with just a GitHub link. Pass a path to write the page somewhere else. Rerun it after adding a route or a project, or after a project goes live.
 
 **Open it in every new tab.** In Safari, choose **Settings → General**, set **New tabs open with** (and **New windows open with**, if you like) to **Homepage**, and set **Homepage** to `file:///Users/<you>/Desktop/devvm-bookmarks.html`. Rerunning the script updates the page in place, so there is nothing to redo.
 

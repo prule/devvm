@@ -3,6 +3,7 @@
 # dev names: comma-separated <name>.devvm routes from provision/caddy.sh,
 # shown as http://<name>.devvm:8000/. Leave a column empty to drop that link.
 # Routes in caddy.sh that no row claims (sonar, say) still get a panel.
+# Rows with no dev names (apps, libraries, tools) go under "Other projects".
 
 home-fleet	home-fleet		prule/home-fleet
 intentionhorizon	intentionhorizon	https://intention.vamonossoftware.com/	prule/intentionhorizon
@@ -14,3 +15,17 @@ rubikscube	rubikscube,rubikscube-3d		prule/rubikscube
 strength	strength		prule/strength
 strength2	strength2		prule/strength2
 video-aggregator	video-aggregator		prule/video-aggregator
+
+# Other projects
+acc-client			prule/acc-client
+acc-client-example			prule/acc-client-example
+acc-messages			prule/acc-messages
+beacon			prule/beacon
+clipboard-queue			prule/clipboard-queue
+devvm			prule/devvm
+laptime-insights-server		https://laptimeinsights.com/	prule/laptime-insights-server
+logbook			prule/logbook
+macos-utilities			prule/macos-utilities
+markdown-navigator			prule/markdown-navigator
+script-runner			prule/script-runner
+supabase-local-platform			prule/supabase-local-platform
