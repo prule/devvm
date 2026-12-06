@@ -5,16 +5,16 @@
 # Routes in caddy.sh that no row claims (sonar, say) still get a panel.
 # Rows with no dev names (apps, libraries, tools) go under "Other projects".
 
-home-fleet	home-fleet		prule/home-fleet
+home-fleet	home-fleet	https://homefleet-88v.pages.dev/	prule/home-fleet
 intentionhorizon	intentionhorizon	https://intention.vamonossoftware.com/	prule/intentionhorizon
-leave-planner	leave-planner	https://prule.github.io/leave-planner/	prule/leave-planner
+leave-planner	leave-planner	https://leaveplanner.vamonossoftware.com/	prule/leave-planner
 pauls-blog	hugo	https://prule.github.io/pauls-blog/	prule/pauls-blog
 portfolio	portfolio	https://portfolio.vamonossoftware.com/	prule/portfolio
-rss-reader	rss-reader		prule/rss-reader
-rubikscube	rubikscube,rubikscube-3d		prule/rubikscube
-strength	strength		prule/strength
+rss-reader	rss-reader	https://rss-reader-pwa-bm4.pages.dev/	prule/rss-reader
+rubikscube	rubikscube,rubikscube-3d	https://rubik-hypercube.pages.dev/	prule/rubikscube
+strength	strength	https://strength.vamonossoftware.com/	prule/strength
 strength2	strength2		prule/strength2
-video-aggregator	video-aggregator		prule/video-aggregator
+video-aggregator	video-aggregator	https://video.vamonossoftware.com/	prule/video-aggregator
 
 # Other projects
 acc-client			prule/acc-client
