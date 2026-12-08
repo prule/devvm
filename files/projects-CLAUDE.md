@@ -13,6 +13,7 @@
 - Duplicated code fails the build like a lint violation: CPD in a JVM build, jscpd in the scripts of a repo with a `package.json`. Set the limit (jscpd's `threshold` percentage, CPD's minimum token count) so the build passes on today's code and fails on new duplication, and exclude generated code and tests. `sonar-check`'s gate (3% duplication in new code) stays as the cross-language backstop, but it runs only locally and only on demand.
 - Pin dependency versions (no floating ranges) and let Renovate bump them.
 - Shell scripts pass `shellcheck`; Dockerfiles pass `hadolint`.
+- In-app feedback (the constitution's `technologies/feedback.md`) goes to one shared Google Form, "App feedback". POST form-encoded to `https://docs.google.com/forms/d/e/1FAIpQLSeps5i99iOC_4nUHMjV1UN_5wZwYiBmNUn2GZkFKftdfCaUJw/formResponse` with `entry.1110684748` app name, `entry.453646121` version, `entry.728029446` build, `entry.1447915239` message, `entry.1551617301` email (optional). All fields are free text, so a new app needs no change to the form.
 - Every repo's own GitHub secret scanning with push protection is on (Settings → Advanced Security). Remind the user if a repo you work on does not have it.
 
 ## Java
