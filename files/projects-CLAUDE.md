@@ -6,7 +6,7 @@
 
 - Before reporting work as done, run the project's tests and `sonar-check`, and fix what fails.
 - To list SonarQube issues beyond what `sonar-check` prints, query the API with no login: `curl -s "http://localhost:9000/api/issues/search?components=<project key>&resolved=false&ps=500"`. The key is `sonar.projectKey` in `sonar-project.properties`, otherwise the repo's directory name.
-- If the repo has an executable `./run` at its root, use it for setup, serve, build and other project tasks.
+- Every repo has an executable `./run` with the standard tasks `setup`, `dev`, `build`, `test` and `verify` (the constitution's `technologies/run-script.md`). Use them rather than the tools they wrap. If a repo has no `./run`, or lacks a standard task, say so and offer to add it from that file's template.
 - Formatting and linting are part of the build, so the normal test command does them with no separate step: it formats and auto-fixes first, then fails on what is left. In CI (`CI` is set) it only checks, never rewrites. See Java and JavaScript below.
 - A format-on-commit hook stays as a backstop: Husky + lint-staged where there is a `package.json`, a native Git hook (`core.hooksPath`) in a JVM-only repo. CI runs the same checks as the build.
 - Write commit messages as [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, e.g. `feat: add dev command`, `fix(proxy): route port 5187`. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
