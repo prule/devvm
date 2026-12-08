@@ -98,6 +98,8 @@ def check(repo):
             gaps.append(f"js {loc(p)}: no eslint or oxlint")
         if "prettier" not in root_deps:
             gaps.append(f"js {loc(p)}: no prettier")
+        if is_root and ("jscpd" not in root_deps or "jscpd" not in scripts.get("lint", "")):
+            gaps.append(f"js {loc(p)}: no jscpd in the lint script")
         tsconfigs = list(p.parent.glob("tsconfig*.json"))
         if tsconfigs and not any(re.search(r'"strict"\s*:\s*true', read(t)) for t in tsconfigs):
             gaps.append(f"js {loc(p)}: tsconfig not strict")
@@ -119,7 +121,7 @@ def check(repo):
         low = txt.lower()
         if not re.search(r"\b(java|kotlin|spring)", low) and "sourceCompatibility" not in txt:
             continue  # not a JVM module (e.g. a settings-only build)
-        missing = [t for t in ("spotless", "pmd") if t not in low]
+        missing = [t for t in ("spotless", "pmd", "cpd") if t not in low]
         if not re.search(r"spotbugs|errorprone|error-prone", low):
             missing.append("spotbugs/errorprone")
         if missing:

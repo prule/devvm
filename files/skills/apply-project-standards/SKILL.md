@@ -2,7 +2,7 @@
 name: apply-project-standards
 description: >
   Bring one repo in line with the standards in ~/projects/CLAUDE.md: lint and
-  format inside the test/verify command, PMD/SpotBugs/Spotless, pinned deps,
+  format inside the test/verify command, PMD/CPD/SpotBugs/Spotless, jscpd, pinned deps,
   Renovate, hooks, shellcheck/hadolint, push protection. Use when asked to
   apply, check or align a project with the project standards.
 ---
@@ -16,7 +16,7 @@ The rules are in `~/projects/CLAUDE.md`, the single source of truth. This skill 
 1. **Check.** Run `standards-check` at the repo root. Each output line is one gap; exit 0 means none. Lines starting `note:` (stderr) are not gaps.
 2. **Plan.** Read the repo's build files, `package.json`s, CI workflows and `CLAUDE.md`. Group the gaps by the sections below. Done when every gap line has a planned fix, or a reason it does not apply (say a workspace package already linted from the root).
 3. **Fix**, one section at a time, with the recipes below. After each section, run the repo's normal test/verify command (`./run` if the repo has one) and get it green before the next section.
-4. **Existing violations.** A newly added checker (PMD, SpotBugs, ESLint, strict TypeScript, shellcheck) usually fails on code that was already there. Fix them when there are a handful. When there are many, stop and tell the user the count per checker, and propose a choice: fix them now, or narrow the rule set and fix them later. Never silence a checker to get green.
+4. **Existing violations.** A newly added checker (PMD, CPD, jscpd, SpotBugs, ESLint, strict TypeScript, shellcheck) usually fails on code that was already there. Fix them when there are a handful. When there are many, stop and tell the user the count per checker, and propose a choice: fix them now, or narrow the rule set and fix them later. Never silence a checker to get green.
 5. **Verify.** `standards-check` exits 0 (or every remaining line is agreed with the user), the test/verify command passes, the same command with `CI=true` passes without changing any file (`git status` clean afterwards), and `sonar-check` passes.
 6. **Report.** One line per gap: fixed, skipped (why), or left for the user. Do not commit unless asked.
 
@@ -31,6 +31,7 @@ plugins {
     pmd
     id("com.diffplug.spotless") version "<latest>"
     id("com.github.spotbugs") version "<latest>"
+    id("de.aaschmid.cpd") version "<latest>"
 }
 
 spotless { java { googleJavaFormat() } }  // keep palantirJavaFormat() if the repo already uses it
@@ -40,13 +41,19 @@ pmd {
     isConsoleOutput = true
 }
 
+cpd {
+    toolVersion = pmd.toolVersion
+    minimumTokenCount = 100  // raise until existing code passes (step 4), then leave it
+}
+tasks.named<de.aaschmid.gradle.plugins.cpd.Cpd>("cpdCheck") { exclude("**/generated/**") }
+
 // Format before compiling, locally only: CI must fail on unformatted code, not fix it.
 if (System.getenv("CI") == null) {
     tasks.named("compileJava") { dependsOn("spotlessApply") }
 }
 ```
 
-All three plugins hook their checks into `check`. Kotlin modules: `spotless { kotlin { ktlint() } }`, and Detekt in place of PMD.
+All four plugins hook their checks into `check`; CPD reads only main sources unless told otherwise. Kotlin modules: `spotless { kotlin { ktlint() } }`, and Detekt in place of PMD.
 
 ## Maven
 
@@ -67,7 +74,7 @@ All three plugins hook their checks into `check`. Kotlin modules: `spotless { ko
 </profile>
 ```
 
-- `maven-pmd-plugin` and `spotbugs-maven-plugin`, each with goal `check` (binds to `verify`).
+- `maven-pmd-plugin` with goals `check` and `cpd-check`, and `spotbugs-maven-plugin` with goal `check` (all bind to `verify`). CPD's limit is `<minimumTokens>` (default 100); raise it until existing code passes (step 4). It skips test sources unless `<includeTests>` is set.
 - No `./mvnw`: `mvn wrapper:wrapper` once, then commit `mvnw`, `mvnw.cmd` and `.mvn/`. No `./gradlew`: `gradle wrapper` once, then commit it.
 
 ## JavaScript and TypeScript
@@ -79,10 +86,21 @@ Work at the repo root; in a pnpm workspace, add the tools once at the root with 
 - Scripts (keep the repo's own test runner in place of `vitest run`):
 
 ```json
-"lint": "eslint . && prettier --check .",
+"lint": "eslint . && prettier --check . && jscpd .",
 "format": "eslint --fix . && prettier --write .",
-"fix": "if [ -n \"$CI\" ]; then pnpm lint; else pnpm format; fi",
+"fix": "if [ -n \"$CI\" ]; then pnpm lint; else pnpm format && jscpd .; fi",
 "test": "pnpm fix && vitest run"
+```
+
+- Duplication: `pnpm add -D -E jscpd`, and `.jscpd.json` at the root. Run `pnpm exec jscpd .` once and set `threshold` to the percentage it reports, rounded up, so only new duplication fails; lower it as duplicates are removed. jscpd exits non-zero when duplication exceeds `threshold`.
+
+```json
+{
+  "threshold": 0,
+  "gitignore": true,
+  "reporters": ["console"],
+  "ignore": ["**/dist/**", "**/build/**", "**/coverage/**", "**/*.test.*", "**/*.spec.*", "**/__tests__/**", "**/*.lock", "**/pnpm-lock.yaml"]
+}
 ```
 
 - `tsconfig`: `"strict": true` in the config the compiler uses (`tsconfig.app.json` in a Vite project with references).
