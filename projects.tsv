@@ -21,6 +21,7 @@ acc-client			prule/acc-client
 acc-client-example			prule/acc-client-example
 acc-messages			prule/acc-messages
 beacon			prule/beacon
+books		https://notesfromthedoorway.com/	prule/books
 clipboard-queue			prule/clipboard-queue
 devvm			prule/devvm
 laptime-insights-server		https://laptimeinsights.com/	prule/laptime-insights-server
