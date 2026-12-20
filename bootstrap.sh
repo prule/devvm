@@ -91,10 +91,10 @@ install -m 600 "$tmp" ~/.ssh/config && rm -f "$tmp"
 # each name to 127.0.0.1. Names come from the Caddyfile in provision/caddy.sh. Only asks for
 # sudo when a name is missing.
 missing=""
-for name in $(grep -oE 'http://[a-z0-9-]+\.devvm' "$HERE/provision/caddy.sh" | sed 's|http://||' | sort -u); do
+while read -r name; do
   awk -v n="$name" '$1=="127.0.0.1" { for (i=2; i<=NF; i++) if ($i==n) f=1 } END { exit !f }' /etc/hosts \
     || missing="$missing $name"
-done
+done < <(grep -oE 'http://[a-z0-9-]+\.devvm' "$HERE/provision/caddy.sh" | sed 's|http://||' | sort -u)
 if [ -n "$missing" ]; then
   say "Adding to /etc/hosts (sudo):$missing"
   echo "127.0.0.1$missing" | sudo tee -a /etc/hosts > /dev/null \

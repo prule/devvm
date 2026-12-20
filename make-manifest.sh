@@ -59,7 +59,7 @@ branch_of() { git -C "$1" branch --show-current 2>/dev/null; }
   for d in "$ROOT"/*/*/ ; do
     d="${d%/}"
     [ -d "$d/.git" ] || continue
-    rel="${d#$ROOT/}"
+    rel="${d#"$ROOT"/}"
     parent="$ROOT/${rel%%/*}"
     child="${rel#*/}"
     # a submodule is listed in the parent's .gitmodules — skip those

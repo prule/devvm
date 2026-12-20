@@ -22,6 +22,6 @@ find "$HOME/projects" -maxdepth 4 -name .git -type d -prune 2>/dev/null | while 
     mkdir -p "$gitdir/hooks"
     install -m 755 /usr/local/share/devvm/git-template/hooks/pre-commit "$hook"
   elif ! grep -q 'devvm-secret-scan' "$hook"; then
-    echo "! ${repo#$HOME/}: has its own pre-commit hook, so commits there are NOT scanned for secrets"
+    echo "! ${repo#"$HOME"/}: has its own pre-commit hook, so commits there are NOT scanned for secrets"
   fi
 done

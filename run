@@ -4,7 +4,7 @@
 #   setup    enable the git hooks; on the Mac, also the VM (./bootstrap.sh) and shellcheck
 #   dev      not applicable: nothing to start
 #   build    not applicable: nothing to build
-#   test     shellcheck every shell script, warnings and up
+#   test     shellcheck every shell script
 #   verify   the done-check: same as test (the pre-push hook runs it)
 #   update   on the Mac: apply dev.yaml to the existing VM, with a restart (./update-vm.sh)
 set -euo pipefail
@@ -25,11 +25,11 @@ case "$task" in
   dev) echo "dev: nothing to start, this repo defines the VM. To apply a change: ./run update on the Mac" >&2; exit 1 ;;
   build) echo "build: nothing to build, Lima reads dev.yaml as it is" >&2; exit 1 ;;
   test | verify)
-    # By name and by shebang, since files/bin has no .sh extensions. Same severity as standards-check.
+    # By name and by shebang, since files/bin has no .sh extensions. All severities, like standards-check.
     {
       git ls-files -z --cached --others --exclude-standard -- '*.sh'
       git grep -z --untracked -lE '^#!/(usr/)?bin/(env )?(ba)?sh' -- ':!*.md'
-    } | sort -zu | xargs -0 shellcheck -S warning
+    } | sort -zu | xargs -0 shellcheck
     ;;
   update) ./update-vm.sh ;;
   help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;

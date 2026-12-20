@@ -1,116 +1,165 @@
 ---
 name: apply-project-standards
 description: >
-  Bring one repo in line with the standards in ~/projects/CLAUDE.md: lint and
-  format inside the test/verify command, PMD/CPD/SpotBugs/Spotless, jscpd, pinned deps,
-  Renovate, hooks, shellcheck/hadolint, push protection. Use when asked to
+  Bring one repo in line with the standards in ~/projects/CLAUDE.md: ./run,
+  lint and format inside test/verify, Spotless, Error Prone, NullAway, PMD,
+  detekt, CPD, oxlint, jscpd, pinned deps, Renovate, hooks,
+  shellcheck/hadolint, push protection. Use when asked to
   apply, check or align a project with the project standards.
 ---
 
 # Apply project standards
 
-The rules are in `~/projects/CLAUDE.md`, the single source of truth. This skill is the recipe for meeting them in the current repo. It does not restate them.
+The rules are in `~/projects/CLAUDE.md`, which follows the engineering rules (`docs/rules/rules/` in a repo that vendors them, otherwise `~/projects/current/engineering-rules/rules/`). This skill is the recipe for meeting them in the current repo. It does not restate them. Never edit or format the vendored `docs/rules/`.
 
 ## Steps
 
 1. **Check.** Run `standards-check` at the repo root. Each output line is one gap; exit 0 means none. Lines starting `note:` (stderr) are not gaps.
 2. **Plan.** Read the repo's build files, `package.json`s, CI workflows and `CLAUDE.md`. Group the gaps by the sections below. Done when every gap line has a planned fix, or a reason it does not apply (say a workspace package already linted from the root).
-3. **Fix**, one section at a time, with the recipes below. After each section, run the repo's normal test/verify command (`./run` if the repo has one) and get it green before the next section.
-4. **Existing violations.** A newly added checker (PMD, CPD, jscpd, SpotBugs, ESLint, strict TypeScript, shellcheck) usually fails on code that was already there. Fix them when there are a handful. When there are many, stop and tell the user the count per checker, and propose a choice: fix them now, or narrow the rule set and fix them later. Never silence a checker to get green.
-5. **Verify.** `standards-check` exits 0 (or every remaining line is agreed with the user), the test/verify command passes, the same command with `CI=true` passes without changing any file (`git status` clean afterwards), and `sonar-check` passes.
+3. **Fix**, one section at a time, with the recipes below. After each section, run `./run test` and get it green before the next section.
+4. **Existing violations.** A newly added checker (Error Prone, NullAway, PMD, detekt, CPD, jscpd, oxlint, strict TypeScript, shellcheck) usually fails on code that was already there. Fix them when there are a handful. When there are many, stop and tell the user the count per checker, and ask whether to fix them now or leave that checker out of this change. Never silence or loosen a checker to get green. Replacing an old tool (ESLint, ktlint, palantir-java-format, SpotBugs, Maven) is a migration: do each one as its own step, with the mass reformat kept apart from other changes.
+5. **Verify.** `standards-check` exits 0 (or every remaining line is agreed with the user), `./run test` passes, `./run verify` passes without changing any file (`git status` is the same before and after), and `sonar-check` passes.
 6. **Report.** One line per gap: fixed, skipped (why), or left for the user. Do not commit unless asked.
 
 Pin every version you add to the newest release, looked up now (Gradle plugin portal, Maven Central, `pnpm view <pkg> version`), never from memory. Renovate keeps them current after that.
 
+## `./run`
+
+If it is missing or lacks a task, model it on `~/projects/current/engineering-rules/run`. Keep it thin: each task calls the build tool's own task. `setup` installs dependencies and registers the hooks, `test` formats and then checks (check only when `CI` is set), and `verify` only checks. For Gradle:
+
+```bash
+test)
+  [ -n "${CI:-}" ] || ./gradlew spotlessApply
+  ./gradlew check
+  ;;
+verify) ./gradlew build ;;
+```
+
+With a `package.json`, `test` calls `pnpm test` and `verify` calls `pnpm run verify`.
+
 ## Gradle
 
-In the module's `build.gradle.kts` (use the version catalog or `buildSrc` convention plugin if the repo has one):
+Versions go in `gradle/libs.versions.toml`. A Java module's `build.gradle.kts` (or the `buildSrc` convention plugin if the repo has one):
 
 ```kotlin
+import net.ltgt.gradle.errorprone.errorprone
+import net.ltgt.gradle.nullaway.nullaway
+
 plugins {
+    java
     pmd
-    id("com.diffplug.spotless") version "<latest>"
-    id("com.github.spotbugs") version "<latest>"
-    id("de.aaschmid.cpd") version "<latest>"
+    alias(libs.plugins.cpd)         // de.aaschmid.cpd
+    alias(libs.plugins.errorprone)  // net.ltgt.errorprone
+    alias(libs.plugins.nullaway)    // net.ltgt.nullaway
+    alias(libs.plugins.spotless)    // com.diffplug.spotless
 }
 
-spotless { java { googleJavaFormat() } }  // keep palantirJavaFormat() if the repo already uses it
+dependencies {
+    compileOnly(libs.jspecify)          // org.jspecify:jspecify
+    errorprone(libs.errorprone.core)    // com.google.errorprone:error_prone_core
+    errorprone(libs.nullaway)           // com.uber.nullaway:nullaway
+}
+
+// Each check is an error or off: Error Prone's default errors, plus NullAway on @NullMarked code.
+nullaway { onlyNullMarked = true }
+
+tasks.withType<JavaCompile>().configureEach {
+    options.errorprone {
+        disableAllWarnings = true
+        disableWarningsInGeneratedCode = true
+        nullaway { error() }
+    }
+}
 
 pmd {
-    toolVersion = "<latest PMD 7>"
+    toolVersion = libs.versions.pmd.get()
     isConsoleOutput = true
 }
 
 cpd {
-    toolVersion = pmd.toolVersion
-    minimumTokenCount = 100  // raise until existing code passes (step 4), then leave it
+    toolVersion = libs.versions.pmd.get()
+    minimumTokenCount = 100
 }
-tasks.named<de.aaschmid.gradle.plugins.cpd.Cpd>("cpdCheck") { exclude("**/generated/**") }
 
-// Format before compiling, locally only: CI must fail on unformatted code, not fix it.
-if (System.getenv("CI") == null) {
-    tasks.named("compileJava") { dependsOn("spotlessApply") }
+tasks.cpdCheck { exclude("**/generated/**") }
+
+spotless {
+    java { googleJavaFormat(libs.versions.google.java.format.get()) }
+    kotlinGradle { ktfmt(libs.versions.ktfmt.get()).kotlinlangStyle() }
+    // Leave this block out when the repo has a package.json: Prettier formats the Markdown.
+    flexmark {
+        target("**/*.md")
+        targetExclude("docs/rules/**")
+        flexmark(libs.versions.flexmark.get())
+    }
 }
 ```
 
-All four plugins hook their checks into `check`; CPD reads only main sources unless told otherwise. Kotlin modules: `spotless { kotlin { ktlint() } }`, and Detekt in place of PMD.
+Every package gets a `package-info.java` with `@NullMarked`; NullAway checks nothing without it. All the plugins hook their checks into `check` or the compiler, and CPD reads only main sources unless told otherwise. Never make a task depend on `spotlessApply`: `verify` must not rewrite files.
 
-## Maven
+Kotlin modules: `kotlin { ktfmt(libs.versions.ktfmt.get()).kotlinlangStyle() }` in `spotless`, `language = "kotlin"` in `cpd`, and detekt in place of Error Prone, NullAway and PMD:
 
-- `spotless-maven-plugin` with goal `check` in the main build (it binds to `verify`).
-- `apply` bound to `process-sources` in a profile active only outside CI:
+```kotlin
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom("config/detekt/detekt.yml")
+}
 
-```xml
-<profile>
-  <id>format</id>
-  <activation><property><name>!env.CI</name></property></activation>
-  <build><plugins><plugin>
-    <groupId>com.diffplug.spotless</groupId>
-    <artifactId>spotless-maven-plugin</artifactId>
-    <executions><execution>
-      <id>apply</id><phase>process-sources</phase><goals><goal>apply</goal></goals>
-    </execution></executions>
-  </plugin></plugins></build>
-</profile>
+// `check` runs only `detekt`, which has no type information and misses `!!`.
+tasks.check { dependsOn("detektMain") }
 ```
 
-- `maven-pmd-plugin` with goals `check` and `cpd-check`, and `spotbugs-maven-plugin` with goal `check` (all bind to `verify`). CPD's limit is `<minimumTokens>` (default 100); raise it until existing code passes (step 4). It skips test sources unless `<includeTests>` is set.
-- No `./mvnw`: `mvn wrapper:wrapper` once, then commit `mvnw`, `mvnw.cmd` and `.mvn/`. No `./gradlew`: `gradle wrapper` once, then commit it.
+In `config/detekt/detekt.yml`, turn off what is not about correctness: `comments`, `complexity`, `naming` and `style`, each `{ active: false }`. On JDK 25 the plugin must be `dev.detekt` 2.x (an alpha, as of December 2026); `io.gitlab.arturbosch.detekt` 1.23 fails there. If `detektMain` fails with `Metaspace`, set `org.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g` in `gradle.properties`.
+
+No `./gradlew`: `gradle wrapper` once, then commit it.
+
+A Maven or Groovy build: migrate it to the Kotlin DSL (`gradle init` converts a `pom.xml`), and compare the test count and the built artifact before deleting the old build files.
 
 ## JavaScript and TypeScript
 
 Work at the repo root; in a pnpm workspace, add the tools once at the root with `pnpm add -D -E -w`.
 
-- Tools: `pnpm add -D -E eslint @eslint/js typescript-eslint eslint-config-prettier prettier`, plus the framework's plugin if one is used (`eslint-plugin-react-hooks`). Write a flat `eslint.config.js` from `@eslint/js` recommended, `typescript-eslint` recommended and `eslint-config-prettier` last. Add a `.prettierignore` for build output.
-- oxlint instead of ESLint, only when the user asks for it or the repo already uses it: `pnpm add -D -E oxlint prettier`, `pnpm exec oxlint --init` for `.oxlintrc.json`, and `oxlint` for `eslint` in the scripts and lint-staged below. Drop ESLint and its config rather than run both.
-- Scripts (keep the repo's own test runner in place of `vitest run`):
+- Tools: `pnpm add -D -E oxlint prettier`. Add a `.prettierignore` for build output and `docs/rules/`. `.oxlintrc.json`, plus the framework's plugin if one is used (`react`):
 
 ```json
-"lint": "eslint . && prettier --check . && jscpd .",
-"format": "eslint --fix . && prettier --write .",
-"fix": "if [ -n \"$CI\" ]; then pnpm lint; else pnpm format && jscpd .; fi",
-"test": "pnpm fix && vitest run"
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "vitest"],
+  "categories": { "correctness": "error" },
+  "ignorePatterns": ["dist/", "coverage/", "docs/rules/"]
+}
 ```
 
-- Duplication: `pnpm add -D -E jscpd`, and `.jscpd.json` at the root. Run `pnpm exec jscpd .` once and set `threshold` to the percentage it reports, rounded up, so only new duplication fails; lower it as duplicates are removed. jscpd exits non-zero when duplication exceeds `threshold`.
+- A repo on ESLint: `pnpm dlx @oxlint/migrate` converts a flat config. Then remove ESLint, its plugins and its config rather than run both, and report any rule that has no oxlint equivalent.
+- Scripts (keep the repo's own test runner in place of `vitest run`, and add its build and e2e tests to `verify`):
+
+```json
+"lint": "oxlint && prettier --check . && tsc --noEmit && jscpd .",
+"format": "oxlint --fix && prettier --write .",
+"fix": "if [ -n \"$CI\" ]; then pnpm lint; else pnpm format && tsc --noEmit && jscpd .; fi",
+"test": "pnpm fix && vitest run",
+"verify": "pnpm lint && vitest run"
+```
+
+- Duplication: `pnpm add -D -E jscpd`, and `.jscpd.json` at the root. A new repo keeps `threshold` 0. In an existing one, run `pnpm exec jscpd .` once and set it to the percentage it reports, rounded up, so only new duplication fails; lower it as duplicates are removed. jscpd exits non-zero when duplication exceeds `threshold`.
 
 ```json
 {
   "threshold": 0,
   "gitignore": true,
   "reporters": ["console"],
-  "ignore": ["**/dist/**", "**/build/**", "**/coverage/**", "**/*.test.*", "**/*.spec.*", "**/__tests__/**", "**/*.lock", "**/pnpm-lock.yaml"]
+  "ignore": ["**/dist/**", "**/build/**", "**/coverage/**", "**/docs/rules/**", "**/*.test.*", "**/*.spec.*", "**/__tests__/**", "**/*.lock", "**/pnpm-lock.yaml"]
 }
 ```
 
-- `tsconfig`: `"strict": true` in the config the compiler uses (`tsconfig.app.json` in a Vite project with references).
+- `tsconfig`: `"strict": true` and `"noUncheckedIndexedAccess": true` in the config the compiler uses (`tsconfig.app.json` in a Vite project with references).
 - Floating ranges: add `save-exact=true` to `.npmrc`, then set each range to the version the lockfile resolved (`pnpm ls --depth 0 --json`), and run `pnpm install`.
 - An npm or yarn lockfile: delete it, `pnpm import` first if `pnpm-lock.yaml` is missing, then `pnpm install`.
 - Package manager guard, root `package.json` only: set `"packageManager": "pnpm@<pnpm -v>"` and `"devEngines": {"packageManager": {"name": "pnpm", "onFail": "error"}}`. Node 25+ has no Corepack, so `packageManager` alone does not stop npm; `devEngines` makes npm fail with `EBADDEVENGINES`.
 
 ## Hooks
 
-The hook is a backstop for edits made outside the build; the build and CI are what enforce. A repo with a `package.json` uses Husky + lint-staged. A JVM-only repo uses a native hook: adding a `package.json` just for Husky would make Node a requirement for a hook git runs on its own.
+`pre-commit` formats the staged files and `pre-push` runs `./run verify`. Both are backstops; CI is what enforces. A repo with a `package.json` uses Husky + lint-staged. Any other repo uses native hooks: adding a `package.json` just for Husky would make Node a requirement for a hook git runs on its own.
 
 **Husky + lint-staged:**
 
@@ -118,50 +167,50 @@ The hook is a backstop for edits made outside the build; the build and CI are wh
 pnpm add -D -E -w husky lint-staged   # drop -w outside a pnpm workspace
 pnpm exec husky init                  # adds the "prepare": "husky" script and .husky/pre-commit
 echo "pnpm exec lint-staged" > .husky/pre-commit
+echo "exec ./run verify" > .husky/pre-push
 ```
 
-`lint-staged.config.mjs` at the root. Each file matches one glob only, because lint-staged runs globs in parallel and two tools rewriting one file race:
+`lint-staged.config.mjs` at the root:
 
 ```js
-const code = '*.{js,jsx,ts,tsx,mjs,cjs}';
 export default {
-  [code]: ['eslint --fix', 'prettier --write'],
-  [`!(${code})`]: 'prettier --write --ignore-unknown',
+  '*': 'prettier --write --ignore-unknown',
   // With a JVM backend in the same repo. A function, so lint-staged does not
   // append file names, which Gradle would read as task names:
-  // '*.{java,kt,kts}': () => './gradlew spotlessApply',
+  // '*.{java,kt,kts}': (files) =>
+  //   `backend/gradlew -p backend spotlessApply -PspotlessIdeHook=${files.join(',')}`,
 };
 ```
 
-lint-staged re-stages only what it formatted and keeps unstaged changes out of the commit. `pnpm install` runs `prepare`, so every clone gets the hook. Husky sets `core.hooksPath`, and the VM still scans for secrets there, from `~/.config/husky/init.sh`.
+lint-staged re-stages only what it formatted and keeps unstaged changes out of the commit. `pnpm install` runs `prepare`, so every clone gets the hooks; `./run setup` runs `pnpm install`. Husky sets `core.hooksPath`, and the VM still scans for secrets there, from `~/.config/husky/init.sh`.
 
-**Native hook (JVM-only):** `.githooks/pre-commit`, executable (`chmod +x`):
+**Native hooks (no `package.json`):** `.githooks/pre-commit`, shown for the JVM. For another stack keep the shape and change the file patterns and the command (Python: `uv run ruff format` and `uv run mdformat`; Swift: `swift format --in-place`):
 
 ```bash
-#!/bin/bash
-# Formats staged code before a commit. A backstop: the build formats too.
+#!/usr/bin/env bash
+# Format the staged files, and re-stage only those.
+# shortcut: a partly staged file is staged whole after formatting; stage whole files if that matters.
 set -euo pipefail
 # core.hooksPath makes git skip .git/hooks, where the VM's secret scan lives.
 if command -v devvm-secret-scan > /dev/null; then devvm-secret-scan || exit 1; fi
-staged=$(git diff --cached --name-only --diff-filter=ACMR -- '*.java' '*.kt' '*.kts')
+staged=$(git diff --cached --name-only --diff-filter=ACMR -- '*.kt' '*.kts' '*.java' '*.md')
 [ -z "$staged" ] && exit 0
-./gradlew spotlessApply --quiet   # Maven: ./mvnw --quiet spotless:apply
-# Re-stage only the files that were staged; shortcut: a partly staged file gets its unstaged hunks too.
-echo "$staged" | xargs git add --
+# spotlessIdeHook takes absolute paths, separated by commas, and formats only those files.
+./gradlew spotlessApply --quiet -PspotlessIdeHook="$(echo "$staged" | sed "s|^|$PWD/|" | paste -sd, -)"
+echo "$staged" | tr '\n' '\0' | xargs -0 git add --
 ```
 
-`core.hooksPath` is local config, which a clone does not carry, so set it from the build. Gradle:
+`.githooks/pre-push`:
 
-```kotlin
-val installGitHooks by tasks.registering(Exec::class) {
-    commandLine("git", "config", "core.hooksPath", ".githooks")
-}
-tasks.named("compileJava") { dependsOn(installGitHooks) }
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+exec ./run verify
 ```
 
-Maven, or a repo with `./run`: add `git config core.hooksPath .githooks` to `./run setup`. With neither, add it as a once-per-clone step to the repo's `CLAUDE.md` and README.
+Make both executable (`chmod +x .githooks/*`). `core.hooksPath` is local config, which a clone does not carry, so `./run setup` sets it: `git config core.hooksPath .githooks`. Never set it from a Gradle task.
 
-**CI:** the workflow runs the same check-only command as the build (`./gradlew check`, `./mvnw verify`, `pnpm lint` and `pnpm test`), with `CI` set, which GitHub Actions does by default. Add the step if the workflow lacks it.
+**CI:** the workflow runs `./run setup`, then `./run verify`, never the tools directly. Change the step if the workflow calls the build tool itself.
 
 ## Renovate
 
@@ -170,9 +219,11 @@ Maven, or a repo with `./run`: add `git config core.hooksPath .githooks` to `./r
 ```json
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":pinAllExceptPeerDependencies"]
+  "extends": ["github>prule/renovate-config:node"]
 }
 ```
+
+Use `:node` with a `package.json`, `:java` for Gradle, both in a monorepo, and the bare `github>prule/renovate-config` otherwise. Keep any repo-specific `packageRules`. In a repo that vendors the rules, add `"ignorePaths": ["docs/rules/**"]`.
 
 ## Shell and Dockerfiles
 

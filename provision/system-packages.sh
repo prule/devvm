@@ -12,8 +12,10 @@ export DEBIAN_FRONTEND=noninteractive
 # below all need it, and under `set -u` a missing definition aborts.
 LOGIN_USER="$(awk -F: '$3>=500 && $3<65000 && $6 ~ /^\/home\// {print $1; exit}' /etc/passwd)"
 LOGIN_HOME="$(getent passwd "$LOGIN_USER" | cut -d: -f6)"
-[ -n "$LOGIN_USER" ] && [ -d "$LOGIN_HOME" ] \
-  || { echo "could not identify the login user" >&2; exit 1; }
+if [ -z "$LOGIN_USER" ] || [ ! -d "$LOGIN_HOME" ]; then
+  echo "could not identify the login user" >&2
+  exit 1
+fi
 
 apt-get update
 
@@ -42,6 +44,7 @@ apt-get install -y --no-install-recommends \
 install -d -m 755 /etc/apt/keyrings
 curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
   | gpg --batch --yes --dearmor -o /etc/apt/keyrings/pgdg.gpg
+# shellcheck source=/dev/null # exists only in the VM
 echo "deb [arch=arm64 signed-by=/etc/apt/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo "$VERSION_CODENAME")-pgdg main" \
   > /etc/apt/sources.list.d/pgdg.list
 apt-get update
@@ -170,6 +173,7 @@ sysctl -p /etc/sysctl.d/60-jetbrains-inotify.conf
 # aborts this whole script under `set -e`.
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
   | gpg --batch --yes --dearmor -o /etc/apt/keyrings/docker.gpg
+# shellcheck source=/dev/null # exists only in the VM
 echo "deb [arch=arm64 signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
   > /etc/apt/sources.list.d/docker.list
 

@@ -35,6 +35,7 @@ tmp="$(mktemp)"
 jq '.permissions.deny = ((.permissions.deny // []) + ["Bash(npm:*)", "Bash(npx:*)"] | unique)' \
   "$settings" > "$tmp" && mv "$tmp" "$settings"
 
+# shellcheck disable=SC2012 # the names are version numbers
 claude="$(command -v claude || command -v "$HOME/.local/bin/claude" || ls -d "$HOME"/.claude/remote/ccd-cli/* 2>/dev/null | sort -V | tail -1 || true)"
 [ -n "$claude" ] || exit 0
 # A plugin added to the list above is in settings.json but not installed

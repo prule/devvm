@@ -71,6 +71,7 @@ for shell in bash zsh; do
   rc="$HOME/.${shell}rc"
   touch "$rc"
   if ! grep -q 'dev vm toolchain' "$rc"; then
+    # shellcheck disable=SC2016,SC2028 # the rc file expands these at shell start, not this script
     {
       echo ''
       echo '# --- dev vm toolchain ---'

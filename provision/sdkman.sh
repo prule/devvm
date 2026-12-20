@@ -13,6 +13,7 @@ fi
 
 # sdkman-init trips `set -u`, so relax it just for the source.
 set +u
+# shellcheck source=/dev/null # sdkman writes it at install time
 source "$SDKMAN_DIR/bin/sdkman-init.sh"
 set -u
 
@@ -37,6 +38,7 @@ for shell in bash zsh; do
   rc="$HOME/.${shell}rc"
   touch "$rc"
   grep -q 'sdkman-init' "$rc" && continue
+  # shellcheck disable=SC2016 # the rc file expands these at shell start, not this script
   {
     echo ''
     echo '# --- sdkman (JVM versions) ---'

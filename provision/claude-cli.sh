@@ -20,6 +20,7 @@ for shell in bash zsh; do
   rc="$HOME/.${shell}rc"
   touch "$rc"
   grep -q 'claude cli' "$rc" && continue
+  # shellcheck disable=SC2016 # the rc file expands these at shell start, not this script
   {
     echo ''
     echo '# --- claude cli ---'
