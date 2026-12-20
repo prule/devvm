@@ -25,7 +25,7 @@ Two thin clients on the Mac, one box doing the work. No shared folders.
 
 | | |
 |---|---|
-| `run` | The tasks for this repo: `./run setup` and `./run update` on the Mac, `./run verify` (shellcheck) before a push. `./run` lists them. |
+| `run` | The tasks for this repo: `./run setup` once per clone (git hooks; on the Mac, also the VM), `./run update` on the Mac, `./run verify` (shellcheck), which the pre-push hook runs. `./run` lists them. |
 | `dev.yaml` | The environment: Lima config, version pins, probes, and the list of provision steps in the order they run. **With `provision/` and `files/`, the only source of truth.** |
 | `provision/` | One script per provision step, `<name>.sh`, its notes at the top. `dev.yaml` points at each with `file:`. |
 | `files/` | What the data steps write into the VM: `sonar-check` and the other commands in `files/bin/`, the two `CLAUDE.md` files, the git hooks, the `apply-project-standards` skill. |

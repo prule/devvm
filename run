@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Project tasks: ./run <task>
 #
-#   setup    on the Mac: create or start the VM (./bootstrap.sh); in the VM: nothing to do
+#   setup    enable the git hooks; on the Mac, also create or start the VM (./bootstrap.sh)
 #   dev      not applicable: nothing to start
 #   build    not applicable: nothing to build
 #   test     shellcheck every shell script, warnings and up
-#   verify   the done-check: same as test
+#   verify   the done-check: same as test (the pre-push hook runs it)
 #   update   on the Mac: apply dev.yaml to the existing VM, with a restart (./update-vm.sh)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -15,11 +15,8 @@ task="${1:-help}"
 
 case "$task" in
   setup)
-    if [ "$(uname)" = Darwin ]; then
-      ./bootstrap.sh
-    else
-      echo "setup: nothing to do in the VM, provisioning installed shellcheck and the git hooks"
-    fi
+    git config core.hooksPath .githooks
+    if [ "$(uname)" = Darwin ]; then ./bootstrap.sh; fi
     ;;
   dev) echo "dev: nothing to start, this repo defines the VM. To apply a change: ./run update on the Mac" >&2; exit 1 ;;
   build) echo "build: nothing to build, Lima reads dev.yaml as it is" >&2; exit 1 ;;

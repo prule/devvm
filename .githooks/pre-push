@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# This repo has no CI, so this is where the checks are enforced.
+# Enable with: ./run setup
+set -euo pipefail
+exec "$(git rev-parse --show-toplevel)/run" verify

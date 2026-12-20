@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# core.hooksPath makes git skip .git/hooks, where the VM's secret scan lives.
+# The Mac has no devvm-secret-scan; commits there are not scanned (README).
+set -euo pipefail
+if command -v devvm-secret-scan > /dev/null; then exec devvm-secret-scan; fi
