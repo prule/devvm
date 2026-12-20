@@ -17,6 +17,9 @@ if [ -z "$LOGIN_USER" ] || [ ! -d "$LOGIN_HOME" ]; then
   exit 1
 fi
 
+# A damaged partial download makes every later update fail ("File has unexpected size"):
+# apt resumes it, the server says it is complete, and apt uses the old contents.
+rm -rf /var/lib/apt/lists/partial/*
 apt-get update
 
 # python3-venv: project-local virtualenvs (e.g. docs/explainer/tts uses
