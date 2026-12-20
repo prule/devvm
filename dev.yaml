@@ -262,7 +262,7 @@ provision:
 
   # ---------------------------------------------------------------------------
   # DATA: `dev <project>`, starts a project's dev server from any directory:
-  # `./run serve` where the repo has a ./run, otherwise `pnpm run dev`.
+  # `./run dev` where the repo has a ./run, otherwise `pnpm run dev`.
   # With no project it lists the ones it can start.
   # ---------------------------------------------------------------------------
   - mode: data

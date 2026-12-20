@@ -375,7 +375,7 @@ dev strength2      # cd ~/projects/current/strength2 && pnpm run dev
 dev                # list the projects it can start
 ```
 
-It runs `./run serve` when the repo has an executable `./run`, otherwise `pnpm run dev`. Extra arguments are passed on. Set `PROJECTS_DIR` to look somewhere other than `~/projects/current`.
+It runs `./run dev` when the repo has an executable `./run`, otherwise `pnpm run dev`. Extra arguments are passed on. Set `PROJECTS_DIR` to look somewhere other than `~/projects/current`.
 
 ## Names for services
 

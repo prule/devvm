@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage: dev <project> [extra args]   (devvm README, Starting a project)
-# Starts a project's dev server from any directory: `./run serve` where the
+# Starts a project's dev server from any directory: `./run dev` where the
 # repo has a ./run, otherwise `pnpm run dev`. No project: lists the choices.
 set -euo pipefail
 root="${PROJECTS_DIR:-$HOME/projects/current}"
@@ -27,7 +27,7 @@ if [ ! -d "$dir" ]; then
 fi
 cd "$dir"
 if [ -x ./run ]; then
-  exec ./run serve "$@"
+  exec ./run dev "$@"
 elif grep -qs '"dev":' package.json; then
   exec pnpm run dev "$@"
 fi

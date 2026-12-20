@@ -1,5 +1,5 @@
 #!/bin/bash
-# USER: MkDocs + Material, so a docs repo's `./run serve` / `./run build`
+# USER: MkDocs + Material, so a docs repo's `./run dev` / `./run build`
 # works (project-setup's `./run setup` does a global `pip install`, which
 # Ubuntu refuses). pipx gives it its own venv; --include-deps exposes the
 # `mkdocs` binary, which comes from a dependency, on ~/.local/bin.
