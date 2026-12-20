@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Project tasks: ./run <task>
+#
+#   setup    on the Mac: create or start the VM (./bootstrap.sh); in the VM: nothing to do
+#   dev      not applicable: nothing to start
+#   build    not applicable: nothing to build
+#   test     shellcheck every shell script, warnings and up
+#   verify   the done-check: same as test
+#   update   on the Mac: apply dev.yaml to the existing VM, with a restart (./update-vm.sh)
+set -euo pipefail
+cd "$(dirname "$0")"
+
+task="${1:-help}"
+[ $# -gt 0 ] && shift
+
+case "$task" in
+  setup)
+    if [ "$(uname)" = Darwin ]; then
+      ./bootstrap.sh
+    else
+      echo "setup: nothing to do in the VM, provisioning installed shellcheck and the git hooks"
+    fi
+    ;;
+  dev) echo "dev: nothing to start, this repo defines the VM. To apply a change: ./run update on the Mac" >&2; exit 1 ;;
+  build) echo "build: nothing to build, Lima reads dev.yaml as it is" >&2; exit 1 ;;
+  test | verify)
+    # By name and by shebang, since files/bin has no .sh extensions. Same severity as standards-check.
+    {
+      git ls-files -z --cached --others --exclude-standard -- '*.sh'
+      git grep -z --untracked -lE '^#!/(usr/)?bin/(env )?(ba)?sh' -- ':!*.md'
+    } | sort -zu | xargs -0 shellcheck -S warning
+    ;;
+  update) ./update-vm.sh ;;
+  help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *)
+    echo "unknown task: $task" >&2
+    "$0" help >&2
+    exit 2
+    ;;
+esac

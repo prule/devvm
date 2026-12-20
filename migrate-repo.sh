@@ -50,12 +50,10 @@ done
 
 # --- IDE config out of the repo -----------------------------------------------
 # The WebStorm backend writes .idea/ into the project, inside the VM.
-for pat in .idea/; do
-  if [ -f .gitignore ] && ! grep -qxF "$pat" .gitignore; then
-    say "Adding $pat to .gitignore"
-    echo "$pat" >> .gitignore
-  fi
-done
+if [ -f .gitignore ] && ! grep -qxF .idea/ .gitignore; then
+  say "Adding .idea/ to .gitignore"
+  echo .idea/ >> .gitignore
+fi
 
 # --- Bind dev servers to 0.0.0.0 ----------------------------------------------
 if ls vite.config.* >/dev/null 2>&1; then
