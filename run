@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Project tasks: ./run <task>
 #
-#   setup    enable the git hooks; on the Mac, also create or start the VM (./bootstrap.sh)
+#   setup    enable the git hooks; on the Mac, also the VM (./bootstrap.sh) and shellcheck
 #   dev      not applicable: nothing to start
 #   build    not applicable: nothing to build
 #   test     shellcheck every shell script, warnings and up
@@ -16,7 +16,11 @@ task="${1:-help}"
 case "$task" in
   setup)
     git config core.hooksPath .githooks
-    if [ "$(uname)" = Darwin ]; then ./bootstrap.sh; fi
+    if [ "$(uname)" = Darwin ]; then
+      ./bootstrap.sh
+      # The pre-push hook needs it; the VM gets it from provisioning.
+      command -v shellcheck >/dev/null || brew install shellcheck
+    fi
     ;;
   dev) echo "dev: nothing to start, this repo defines the VM. To apply a change: ./run update on the Mac" >&2; exit 1 ;;
   build) echo "build: nothing to build, Lima reads dev.yaml as it is" >&2; exit 1 ;;
