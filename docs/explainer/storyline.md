@@ -29,7 +29,7 @@ the boundary.
 
 2. **The Claude desktop app connects to it over SSH.**
    - Environment dropdown → Add SSH connection → `lima-dev`. Claude Code installs itself in the VM.
-   - The same SSH host serves JetBrains Gateway and VS Code Remote-SSH.
+   - The same SSH host serves the Antigravity App (sets up its remote server on first connect), JetBrains Gateway and VS Code Remote-SSH.
    - Two gotchas: the SSH port changes on restart (re-run `bootstrap.sh`), and the SSH control master keeps old sessions (`ssh -O exit lima-dev`).
 
 3. **Every kind of app has a path.**

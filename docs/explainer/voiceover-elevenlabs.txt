@@ -24,7 +24,7 @@ The second point. The Claude desktop app connects to the V M over S S H, with no
 
 the bootstrap script creates the V M and writes an S S H config entry called lima dev.
 
-In the desktop app, I add an S S H connection, type lima dev, and leave the port and key empty. On the first connect, Claude Code installs itself in the V M. JetBrains Gateway and VS Code use the same host.
+In the desktop app, I add an S S H connection, type lima dev, and leave the port and key empty. On the first connect, Claude Code installs itself in the V M. The Antigravity App, JetBrains Gateway and VS Code use the same host.
 
 Two things will catch you out. The S S H port changes every time the V M restarts, so re-run bootstrap. And Lima reuses S S H connections, so after a group or environment change, drop the old connection with S S H dash O exit.
 

@@ -486,6 +486,10 @@ message: |
     limactl show-ssh {{.Name}} --format=config >> ~/.ssh/config
   then add SSH host `lima-{{.Name}}` in the app's environment dropdown.
 
+  Antigravity App uses the same `lima-{{.Name}}` host from ~/.ssh/config:
+    sidebar SSH option, project menu -> SSH Host..., or
+    Command Palette -> Connect to SSH Host... -> lima-{{.Name}}
+
   Then, once, inside the VM:
     ./setup-github.sh
 

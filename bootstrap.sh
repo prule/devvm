@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Host-side. Creates the VM and wires it to the Claude Code desktop app.
+# Host-side. Creates the VM and wires it to the Claude Code and Antigravity desktop apps.
 # Idempotent: safe to re-run.
 set -euo pipefail
 
@@ -120,6 +120,11 @@ cat <<MSG
          SSH Host:      lima-${VM_NAME}
          Port / Key:    leave empty (taken from ~/.ssh/config)
        It installs Claude Code on the VM itself on first connect.
+
+       Antigravity App works the same way via ~/.ssh/config:
+         sidebar SSH option, project menu -> SSH Host..., or
+         Command Palette -> Connect to SSH Host... -> lima-${VM_NAME}
+       It sets up its remote server on the VM on first connect.
 
     2. Inside the VM, once:
          limactl shell ${VM_NAME}

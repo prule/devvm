@@ -81,7 +81,7 @@ Each block has **VO** (what you say) and **SCREEN** (what the viewer sees). Time
 **SCREEN:** Claude desktop app → environment dropdown → **+ Add SSH connection** → type `lima-dev` → connect. Claude installs itself.
 
 **VO:**
-> In the desktop app, I add an SSH connection, type `lima-dev`, and leave the port and key empty. On the first connect, Claude Code installs itself in the VM. JetBrains Gateway and VS Code use the same host.
+> In the desktop app, I add an SSH connection, type `lima-dev`, and leave the port and key empty. On the first connect, Claude Code installs itself in the VM. The Antigravity App, JetBrains Gateway and VS Code use the same host.
 
 **SCREEN:** Lower-third callouts, one at a time: "Port changes on restart → re-run bootstrap.sh" and "Stale session → ssh -O exit lima-dev".
 

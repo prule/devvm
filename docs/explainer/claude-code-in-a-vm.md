@@ -74,7 +74,7 @@ limactl copy setup-github.sh dev:/tmp/ && limactl shell dev -- bash /tmp/setup-g
 
 `bootstrap.sh` creates the VM and writes a `lima-dev` block to `~/.ssh/config`. Then in the Claude desktop app: environment dropdown → **+ Add SSH connection** → host `lima-dev`. Leave the port and identity file empty. Claude Code installs itself in the VM the first time you connect.
 
-JetBrains Gateway and VS Code Remote-SSH use the same host. The IDE backend runs next to the code, and only the thin client runs on the Mac.
+The Antigravity App, JetBrains Gateway and VS Code Remote-SSH use the same host. Antigravity connects via **Connect to SSH Host…** → `lima-dev` and sets up its remote server in the VM on first connect; for the IDEs, the backend runs next to the code, and only the thin client runs on the Mac.
 
 Two things will catch you out:
 

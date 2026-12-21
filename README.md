@@ -1,6 +1,6 @@
 # devvm
 
-One Linux VM for every project, driven by the Claude Code desktop app over SSH.
+One Linux VM for every project, driven by the Claude Code or Antigravity desktop app over SSH.
 
 Replaces the per-project `.devcontainer/` setup. Rationale and trade-offs:
 [One VM Instead of Seven Dev Containers](https://prule.github.io/pauls-blog/post/coding/2026/one-vm-instead-of-seven-devcontainers/).
@@ -8,9 +8,9 @@ Replaces the per-project `.devcontainer/` setup. Rationale and trade-offs:
 ```
 macOS host (thin)                      Lima VM "dev" (Ubuntu 24.04 arm64)
 ├── Claude Code desktop app ───SSH───► ├── ~/projects/current/…  every repo
-├── JetBrains Gateway ───────SSH───►   ├── WebStorm backend (Gateway installs)
-│   (thin client only)                 ├── Node, pnpm, OpenSpec (pinned in dev.yaml)
-│                                      ├── SonarQube (Docker) + sonar-check
+├── Antigravity App ───────────SSH───► ├── WebStorm backend (Gateway installs)
+├── JetBrains Gateway ─────────SSH───► ├── Node, pnpm, OpenSpec (pinned in dev.yaml)
+│   (thin client only)                 ├── SonarQube (Docker) + sonar-check
 │                                      ├── Postgres (Docker): dev_ro + dev_rw
 ├── Browser → localhost:5173,          ├── SDKMAN: Java 25 + 21, Playwright, Electron
 │   hugo.devvm:8000, sonar… (Caddy)    ├── Hugo dev server for pauls-blog
@@ -18,7 +18,7 @@ macOS host (thin)                      Lima VM "dev" (Ubuntu 24.04 arm64)
 │                                      ├── graphify, Claude Code skills (caveman, …)
 └── Time Machine (excludes ~/.lima)    └── ~/.claude, ~/.config/gh (one login)
 
-Two thin clients on the Mac, one box doing the work. No shared folders.
+Thin clients on the Mac, one box doing the work. No shared folders.
 ```
 
 ## Files
@@ -57,6 +57,8 @@ Check out every project:
 
 Then in the Claude Code desktop app: environment dropdown → **+ Add SSH connection** → host `lima-dev`, leave port and identity file empty (they come from `~/.ssh/config`). Claude Code installs itself on the VM on first connect.
 
+The Antigravity App works the same way over the same `lima-dev` host (from `~/.ssh/config`): use the sidebar SSH option, project menu → **SSH Host…**, or Command Palette → **Connect to SSH Host…** → `lima-dev`. It sets up its remote server on the VM on first connect.
+
 Verify:
 
 ```bash
@@ -68,7 +70,7 @@ actually reading rather than glancing at.
 
 ## Getting a shell in the VM
 
-Three ways in, all equivalent once `bootstrap.sh` has run:
+Ways in, all equivalent once `bootstrap.sh` has run:
 
 ```bash
 ssh lima-dev          # via the ~/.ssh/config block bootstrap.sh writes
@@ -76,6 +78,8 @@ limactl shell dev     # Lima's own, no SSH config needed
 ```
 
 **Claude Code desktop app:** environment dropdown → **+ Add SSH connection** → SSH Host `lima-dev`, leaving port and identity file empty so they come from `~/.ssh/config`. Claude Code installs itself on the VM on first connect.
+
+**Antigravity App:** sidebar SSH option, project menu → **SSH Host…**, or Command Palette → **Connect to SSH Host…** → `lima-dev`. Like Claude Code, it reads `~/.ssh/config`, sets up its remote server on the VM on first connect, and runs projects, terminals and agents directly on the VM (tasks keep running even if you close the local window). The Antigravity IDE uses the same host via the bottom-left remote indicator (`><`) → **Connect to SSH Host…**.
 
 **WebStorm** connects over the same SSH host via Gateway — see below.
 
@@ -726,7 +730,7 @@ What the mount costs:
 - **Case-insensitive APFS** under tools that assume Linux semantics.
 - **Docker inside Docker.** Supabase needs a daemon. Docker-in-Docker is heavy. With a mounted host socket, bind-mount paths inside the container don't match what the daemon sees. In the VM, Docker is just Docker.
 - **Kernel settings aren't yours.** `fs.inotify.max_user_watches` and systemd belong to Docker Desktop's VM, not the container.
-- **Connecting is harder.** The Claude Code desktop app and Gateway speak SSH to a VM natively. A container needs an sshd or a devcontainer-aware client.
+- **Connecting is harder.** The Claude Code desktop app, the Antigravity App and Gateway speak SSH to a VM natively. A container needs an sshd or a devcontainer-aware client.
 
 What the mount gives you that this setup does not:
 
