@@ -20,7 +20,7 @@ say() { printf '\n==> %s\n' "$*"; }
 # Only gates creating the VM: restarting an existing one (update-vm.sh) does
 # not need the headroom up front, and refusing there leaves the VM stopped.
 vm_exists=false
-command -v limactl >/dev/null && limactl list --quiet 2>/dev/null | grep -qx "$VM_NAME" && vm_exists=true
+command -v limactl >/dev/null && grep -qx "$VM_NAME" < <(limactl list --quiet 2>/dev/null) && vm_exists=true
 avail_gb=$(df -g / | awk 'NR==2 {print $4}')
 say "Free disk: ${avail_gb}GB (want >= ${DISK_NEEDED_GB}GB to create the VM)"
 if [ "$vm_exists" = false ] && [ "$avail_gb" -lt "$DISK_NEEDED_GB" ]; then
@@ -58,7 +58,7 @@ MSG
 fi
 command -v limactl >/dev/null || { say "Installing Lima"; brew install lima; }
 
-if limactl list --quiet 2>/dev/null | grep -qx "$VM_NAME"; then
+if grep -qx "$VM_NAME" < <(limactl list --quiet 2>/dev/null); then
   say "VM '$VM_NAME' exists — starting if stopped"
   limactl start "$VM_NAME"
 else
@@ -106,7 +106,7 @@ fi
 # forever. Nothing in the VM is backed up as a result — which is fine, because
 # everything that matters is in git and pushed. That is a real obligation, not
 # a shrug: push before you stop for the day.
-if ! tmutil isexcluded ~/.lima 2>/dev/null | grep -q '\[Excluded\]'; then
+if ! grep -q '\[Excluded\]' < <(tmutil isexcluded ~/.lima 2>/dev/null); then
   say "Excluding ~/.lima from Time Machine"
   tmutil addexclusion ~/.lima || say "  (skipped — needs Full Disk Access)"
 fi

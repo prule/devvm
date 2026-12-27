@@ -101,7 +101,7 @@ branch_of() { git -C "$1" branch --show-current 2>/dev/null; }
   for d in "$ROOT"/*/; do
     d="${d%/}"; name="$(basename "$d")"
     [ -e "$d/.git" ] && continue
-    if find "$d" -maxdepth 3 -name .git -print -quit 2>/dev/null | grep -q .; then continue; fi
+    if [ -n "$(find "$d" -maxdepth 3 -name .git -print -quit 2>/dev/null)" ]; then continue; fi
     printf '%-28s %s\n' "$name" "$(du -sh "$d" 2>/dev/null | cut -f1)"
   done
 } > "$HERE/not-in-git.txt"

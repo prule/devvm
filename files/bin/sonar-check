@@ -7,7 +7,7 @@ if [ ! -s "$token_file" ]; then
   echo "sonar-check: no token in $token_file — see the SonarQube section of the devvm README." >&2
   exit 2
 fi
-if ! curl -fsS "$host/api/system/status" | grep -q '"status":"UP"'; then
+if ! grep -q '"status":"UP"' < <(curl -fsS "$host/api/system/status"); then
   echo "sonar-check: SonarQube is not up at $host. Try: docker start sonarqube" >&2
   exit 2
 fi
