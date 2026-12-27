@@ -17,7 +17,7 @@ LOGIN_HOME="$(getent passwd "$LOGIN_USER" | cut -d: -f6)"
 hugo_v="$(sed -nE 's/^[[:space:]]*HUGO_VERSION:[[:space:]]*"?([0-9][0-9.]*)"?.*/\1/p' \
   "$LOGIN_HOME/projects/current/pauls-blog/.github/workflows/hugo.yml" 2>/dev/null | head -1)"
 hugo_v="${hugo_v:-$PARAM_HUGO_VERSION}"
-if ! hugo version 2>/dev/null | grep -q "v${hugo_v}-"; then
+if ! grep -q "v${hugo_v}-" < <(hugo version 2>/dev/null); then
   tmp="$(mktemp -d)"
   curl -fsSL -o "$tmp/hugo.deb" \
     "https://github.com/gohugoio/hugo/releases/download/v${hugo_v}/hugo_${hugo_v}_linux-arm64.deb" \
