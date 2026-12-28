@@ -557,7 +557,7 @@ To make reviewers judge Sonar findings as well as run the scan, add a line under
 
 ## Project standards
 
-`~/projects/CLAUDE.md` holds the standards every project under `~/projects` follows. Claude Code reads `CLAUDE.md` files in parent directories, so every session in a project picks them up. Like `~/.claude/CLAUDE.md`, it is rewritten on every boot from `files/projects-CLAUDE.md`: change the standards there. Detail for one repo goes in that repo's own `CLAUDE.md`.
+`~/projects/CLAUDE.md` holds the standards every project under `~/projects` follows. Claude Code reads `CLAUDE.md` files in parent directories, so every session in a project picks them up. Like `~/.claude/CLAUDE.md`, it is rewritten on every boot from `files/projects-CLAUDE.md`: change the standards there. Detail for one repo goes in that repo's own `AGENTS.md`.
 
 The standards follow [prule/engineering-rules](https://github.com/prule/engineering-rules), which new projects vendor at `docs/rules/` and the `vssw-*` skills use. Change a rule there first, then here, in the `apply-project-standards` skill and in `standards-check`, so a repo never gets two opposite instructions.
 
@@ -570,6 +570,7 @@ The standards follow [prule/engineering-rules](https://github.com/prule/engineer
 | A pre-commit hook formats the staged files only, and calls `devvm-secret-scan` | It catches edits made outside the build, such as a quick fix in the IDE, without touching unrelated files. |
 | A pre-push hook and CI both run `./run verify` | One command decides what passes, so a push, CI and a local run cannot disagree. |
 | `./run setup` registers the hooks | It works in every stack. A build task that changes git config is a surprise. |
+| Agent instructions go in `AGENTS.md`; `CLAUDE.md` imports it with `@AGENTS.md` | Every coding agent reads the same file. `CLAUDE.md` stays because Claude Code skips `AGENTS.md` when a parent folder has a `CLAUDE.md`, as `~/projects` does. |
 | Use `./run` when the repo has one | It holds the repo's own way to set up, serve and build, so nobody has to guess the commands. |
 | Pin dependency versions; Renovate bumps them, from the shared `github>prule/renovate-config` preset | Builds are reproducible, and an upgrade arrives as a PR, not a surprise in the next install. One preset keeps the policy the same in every repo. |
 | `shellcheck` for shell scripts, `hadolint` for Dockerfiles, at every severity | Both catch common, quiet bugs (unquoted variables, unpinned base images). The VM installs both, and `limactl start` checks for them. |
@@ -624,7 +625,7 @@ FLYWAY_PASSWORD="$(awk -F: '$4=="dev_rw"{print $5}' ~/.pgpass)" flyway migrate
 
 ### Telling Claude about it
 
-Claude only uses the database if it knows it's there. Add something like this to a repo's `CLAUDE.md`:
+Claude only uses the database if it knows it's there. Add something like this to a repo's `AGENTS.md`:
 
 > Local Postgres: explore with `psql service=dev_ro` (read-only). Apply migrations and seed data with `psql service=dev_rw`, only when the task calls for it. This project's database is `<name>`.
 

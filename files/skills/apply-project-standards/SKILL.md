@@ -1,7 +1,7 @@
 ---
 name: apply-project-standards
 description: >
-  Bring one repo in line with the standards in ~/projects/CLAUDE.md: ./run,
+  Bring one repo in line with the standards in ~/projects/CLAUDE.md: AGENTS.md, ./run,
   lint and format inside test/verify, Spotless, Error Prone, NullAway, PMD,
   detekt, CPD, oxlint, jscpd, pinned deps, Renovate, hooks,
   shellcheck/hadolint, push protection. Use when asked to
@@ -15,13 +15,21 @@ The rules are in `~/projects/CLAUDE.md`, which follows the engineering rules (`d
 ## Steps
 
 1. **Check.** Run `standards-check` at the repo root. Each output line is one gap; exit 0 means none. Lines starting `note:` (stderr) are not gaps.
-2. **Plan.** Read the repo's build files, `package.json`s, CI workflows and `CLAUDE.md`. Group the gaps by the sections below. Done when every gap line has a planned fix, or a reason it does not apply (say a workspace package already linted from the root).
+2. **Plan.** Read the repo's build files, `package.json`s, CI workflows, `AGENTS.md` and `CLAUDE.md`. Group the gaps by the sections below. Done when every gap line has a planned fix, or a reason it does not apply (say a workspace package already linted from the root).
 3. **Fix**, one section at a time, with the recipes below. After each section, run `./run test` and get it green before the next section.
 4. **Existing violations.** A newly added checker (Error Prone, NullAway, PMD, detekt, CPD, jscpd, oxlint, strict TypeScript, shellcheck) usually fails on code that was already there. Fix them when there are a handful. When there are many, stop and tell the user the count per checker, and ask whether to fix them now or leave that checker out of this change. Never silence or loosen a checker to get green. Replacing an old tool (ESLint, ktlint, palantir-java-format, SpotBugs, Maven) is a migration: do each one as its own step, with the mass reformat kept apart from other changes.
 5. **Verify.** `standards-check` exits 0 (or every remaining line is agreed with the user), `./run test` passes, `./run verify` passes without changing any file (`git status` is the same before and after), and `sonar-check` passes.
 6. **Report.** One line per gap: fixed, skipped (why), or left for the user. Do not commit unless asked.
 
 Pin every version you add to the newest release, looked up now (Gradle plugin portal, Maven Central, `pnpm view <pkg> version`), never from memory. Renovate keeps them current after that.
+
+## Agent instructions
+
+`AGENTS.md` holds the instructions, for every coding agent. `CLAUDE.md` holds the line `@AGENTS.md`, plus only what Claude Code alone needs. Keep `CLAUDE.md` even with nothing to add: Claude Code skips `AGENTS.md` when a parent folder has a `CLAUDE.md`, as `~/projects` does.
+
+- **Only a `CLAUDE.md`:** move its text to `AGENTS.md` and leave the one line in `CLAUDE.md`. If the text has `@docs/rules/...` lines, put this sentence above them: "If your tool does not expand the `@` lines below, open and read each of those files before you start."
+- **Both, with instructions in each:** merge them into `AGENTS.md`. Ask the user where they contradict each other.
+- **Neither:** write a short `AGENTS.md` from what the repo shows: what it is, the `./run` tasks, gotchas, and files never to edit. Include only commands you have run.
 
 ## `./run`
 

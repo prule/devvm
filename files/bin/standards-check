@@ -39,6 +39,11 @@ def check(repo):
     elif not renovate and (pkgs or gradles or poms):
         gaps.append("renovate: no renovate.json")
 
+    if not read(repo / "AGENTS.md").strip():
+        gaps.append("agents: no AGENTS.md")
+    if not re.search(r"^@(\./)?AGENTS\.md\s*$", read(repo / "CLAUDE.md"), re.M):
+        gaps.append("agents: no CLAUDE.md with the line @AGENTS.md")
+
     run_script = read(repo / "run")
     if not run_script:
         gaps.append("run: no ./run")

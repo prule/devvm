@@ -360,7 +360,7 @@ provision:
   # DATA: ~/projects/CLAUDE.md, the standards every project under ~/projects
   # follows (Claude Code reads CLAUDE.md files in parent directories). Staged
   # and copied like the user-wide one above, and rewritten on every boot, so
-  # edit files/projects-CLAUDE.md. Per-repo detail belongs in the repo's own CLAUDE.md. The
+  # edit files/projects-CLAUDE.md. Per-repo detail belongs in the repo's own AGENTS.md. The
   # reason for each rule is in the devvm README, Project standards; keep the
   # two in step.
   # ---------------------------------------------------------------------------
