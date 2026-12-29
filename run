@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Project tasks: ./run <task>
 #
-#   setup    enable the git hooks; on the Mac, also the VM (./bootstrap.sh) and shellcheck
+#   setup    enable the git hooks; on the Mac, also the VM (./bootstrap.sh), shellcheck, uv and pnpm
 #   dev      not applicable: nothing to start
 #   build    not applicable: nothing to build
 #   test     shellcheck every shell script
@@ -18,8 +18,11 @@ case "$task" in
     git config core.hooksPath .githooks
     if [ "$(uname)" = Darwin ]; then
       ./bootstrap.sh
-      # The pre-push hook needs it; the VM gets it from provisioning.
-      command -v shellcheck >/dev/null || brew install shellcheck
+      # This repo's pre-push hook needs shellcheck; the VM gets it from provisioning.
+      # The macOS app repos' `./run verify`, which only runs on the Mac, needs uv (for uvx) and pnpm.
+      for tool in shellcheck uv pnpm; do
+        command -v "$tool" >/dev/null || brew install "$tool"
+      done
     fi
     ;;
   dev) echo "dev: nothing to start, this repo defines the VM. To apply a change: ./run update on the Mac" >&2; exit 1 ;;

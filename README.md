@@ -25,7 +25,7 @@ Thin clients on the Mac, one box doing the work. No shared folders.
 
 | | |
 |---|---|
-| `run` | The tasks for this repo: `./run setup` once per clone (git hooks; on the Mac, also the VM and `shellcheck`), `./run update` on the Mac, `./run verify` (shellcheck), which the pre-push hook runs. `./run` lists them. |
+| `run` | The tasks for this repo: `./run setup` once per clone (git hooks; on the Mac, also the VM, `shellcheck`, and the `uv` and `pnpm` that the macOS app repos' checks need), `./run update` on the Mac, `./run verify` (shellcheck), which the pre-push hook runs. `./run` lists them. |
 | `dev.yaml` | The environment: Lima config, version pins, probes, and the list of provision steps in the order they run. **With `provision/` and `files/`, the only source of truth.** |
 | `provision/` | One script per provision step, `<name>.sh`, its notes at the top. `dev.yaml` points at each with `file:`. |
 | `files/` | What the data steps write into the VM: `sonar-check` and the other commands in `files/bin/`, the two `CLAUDE.md` files, the git hooks, the `apply-project-standards` skill. |
@@ -42,7 +42,7 @@ Thin clients on the Mac, one box doing the work. No shared folders.
 
 ## Quickstart
 
-**Prerequisite:** [Homebrew](https://brew.sh) on the Mac. `bootstrap.sh` uses it to install Lima, but it does not install Homebrew itself. Check with `brew --version`. If it is missing, install it from https://brew.sh first. Nothing else is needed on the host: Docker runs inside the VM, so you do not need Docker Desktop or Colima.
+**Prerequisite:** [Homebrew](https://brew.sh) on the Mac. `bootstrap.sh` uses it to install Lima, but it does not install Homebrew itself. Check with `brew --version`. If it is missing, install it from https://brew.sh first. Nothing else is needed on the host to run the VM: Docker runs inside the VM, so you do not need Docker Desktop or Colima.
 
 ```bash
 ./bootstrap.sh
