@@ -7,9 +7,11 @@
 # homepage) and still a Netscape bookmarks file, one folder per project, for
 # File → Import From → Bookmarks HTML File. Run on the Mac:
 #
-#   ./make-bookmarks.sh [out-file]   # default ~/Desktop/devvm-bookmarks.html
+#   ./make-bookmarks.sh [out-file]   # default ~/devvm-bookmarks.html. Keep it out of
+# ~/Desktop and ~/Documents: iCloud can evict files there, and Safari then has to
+# download the page before a new tab can show it.
 set -euo pipefail
-out="${1:-$HOME/Desktop/devvm-bookmarks.html}"
+out="${1:-$HOME/devvm-bookmarks.html}"
 here="$(dirname "$0")"
 caddy="$here/provision/caddy.sh"
 projects="$here/projects.tsv"
