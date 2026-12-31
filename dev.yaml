@@ -357,12 +357,12 @@ provision:
     file: provision/graphify.sh
 
   # ---------------------------------------------------------------------------
-  # DATA: ~/projects/CLAUDE.md, the standards every project under ~/projects
-  # follows (Claude Code reads CLAUDE.md files in parent directories). Staged
+  # DATA: ~/projects/CLAUDE.md, which every session under ~/projects loads
+  # (Claude Code reads CLAUDE.md files in parent directories). It points to
+  # prule/engineering-rules and adds only what those rules leave out. Staged
   # and copied like the user-wide one above, and rewritten on every boot, so
-  # edit files/projects-CLAUDE.md. Per-repo detail belongs in the repo's own AGENTS.md. The
-  # reason for each rule is in the devvm README, Project standards; keep the
-  # two in step.
+  # edit files/projects-CLAUDE.md. Per-repo detail belongs in the repo's own
+  # AGENTS.md. The reason for each rule is in the devvm README, Project standards.
   # ---------------------------------------------------------------------------
   - mode: data
     path: /usr/local/share/devvm/projects-CLAUDE.md
@@ -372,9 +372,9 @@ provision:
     file: provision/projects-claude-md.sh
 
   # DATA: the apply-project-standards skill, the recipe for bringing one repo
-  # in line with ~/projects/CLAUDE.md ("apply project standards" in a
-  # session). It points at that file for the rules rather than restating
-  # them. Staged here, copied into ~/.claude/skills by projects-claude-md.sh above.
+  # in line with the engineering rules ("apply project standards" in a
+  # session). It points at the rules rather than restating them. Staged here,
+  # copied into ~/.claude/skills by projects-claude-md.sh above.
   - mode: data
     path: /usr/local/share/devvm/skills/apply-project-standards/SKILL.md
     file: files/skills/apply-project-standards/SKILL.md
