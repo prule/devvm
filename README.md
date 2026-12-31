@@ -36,6 +36,7 @@ Thin clients on the Mac, one box doing the work. No shared folders.
 | `make-bookmarks.sh` | Host-side. Writes a start page with a panel per project (dev server, live site, GitHub repo), which also imports as Safari bookmarks. See **A start page of links**. |
 | `projects.tsv` | The start page's projects: dev names, live URL and repo for each. Hand-edited. |
 | `clone-all.sh` | Run in the VM. Clones every project from the manifest, adds the worktrees, warns about what git does not cover. |
+| `update-rules.sh` | Run in the VM. Pulls the latest `prule/engineering-rules` subtree into every repo under `~/projects/current` that vendors `docs/rules/`. Supports `--dry-run`, `--filter` and `--push`. |
 | `free-space.sh` | Run in the VM when the disk fills up. Clears download caches, unused Docker images and old logs; `--dry-run` shows the sizes first. Never touches projects or Docker volumes. |
 | `migrate-repo.sh` | Run in the VM, once per repo. Drops `.devcontainer/`, pins Node, installs deps. |
 | `renovate.json` | Tells Renovate how to find the version pins in `dev.yaml`. See **Bumping the toolchain**. |

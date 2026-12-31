@@ -23,11 +23,11 @@ One Lima VM (Ubuntu 24.04, arm64) for every project, driven over SSH from the Ma
 - Provision scripts see `param:` values as `$PARAM_<Key>`, never `env:` values.
 - A new pin in `param:` needs a `# renovate:` comment on the line directly above it, or Renovate skips it silently.
 - When you drop a workaround, leave a `GONE:` note where it was.
-- Know where a script runs: `bootstrap.sh`, `update-vm.sh` and `make-bookmarks.sh` on the Mac; `clone-all.sh`, `migrate-repo.sh`, `setup-github.sh` and `free-space.sh` in the VM.
+- Know where a script runs: `bootstrap.sh`, `update-vm.sh` and `make-bookmarks.sh` on the Mac; `clone-all.sh`, `update-rules.sh`, `migrate-repo.sh`, `setup-github.sh` and `free-space.sh` in the VM.
 
 ## Project standards
 
-Change a rule in `prule/engineering-rules`, never in `files/projects-CLAUDE.md`, which holds only what the rules leave out. Then keep these in step: the table under "Project standards" in `README.md`, `files/skills/apply-project-standards/SKILL.md` and `files/bin/standards-check`.
+Change a rule in `prule/engineering-rules`, never in `files/projects-CLAUDE.md`, which holds only what the rules leave out. Then keep these in step: the table under "Project standards" in `README.md`, `files/skills/apply-project-standards/SKILL.md` and `files/bin/standards-check`, and run `./update-rules.sh` in the VM to pull the change into every repo that vendors `docs/rules/`.
 
 `files/CLAUDE.md` and `files/projects-CLAUDE.md` are not instructions for this repo. They become `~/.claude/CLAUDE.md` and `~/projects/CLAUDE.md` in the VM. Edit them here, never the copies.
 
