@@ -27,7 +27,7 @@ One Lima VM (Ubuntu 24.04, arm64) for every project, driven over SSH from the Ma
 
 ## Project standards
 
-Change a rule in `prule/engineering-rules` first. Then keep these in step: `files/projects-CLAUDE.md`, the table under "Project standards" in `README.md`, `files/skills/apply-project-standards/SKILL.md` and `files/bin/standards-check`.
+Change a rule in `prule/engineering-rules`, never in `files/projects-CLAUDE.md`, which holds only what the rules leave out. Then keep these in step: the table under "Project standards" in `README.md`, `files/skills/apply-project-standards/SKILL.md` and `files/bin/standards-check`.
 
 `files/CLAUDE.md` and `files/projects-CLAUDE.md` are not instructions for this repo. They become `~/.claude/CLAUDE.md` and `~/projects/CLAUDE.md` in the VM. Edit them here, never the copies.
 

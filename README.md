@@ -557,9 +557,9 @@ To make reviewers judge Sonar findings as well as run the scan, add a line under
 
 ## Project standards
 
-`~/projects/CLAUDE.md` holds the standards every project under `~/projects` follows. Claude Code reads `CLAUDE.md` files in parent directories, so every session in a project picks them up. Like `~/.claude/CLAUDE.md`, it is rewritten on every boot from `files/projects-CLAUDE.md`: change the standards there. Detail for one repo goes in that repo's own `AGENTS.md`.
+Every project under `~/projects` follows [prule/engineering-rules](https://github.com/prule/engineering-rules), which new projects vendor at `docs/rules/` and the `vssw-*` skills use. Change a rule there first, then the table below, the `apply-project-standards` skill and `standards-check`, so a repo never gets two opposite instructions.
 
-The standards follow [prule/engineering-rules](https://github.com/prule/engineering-rules), which new projects vendor at `docs/rules/` and the `vssw-*` skills use. Change a rule there first, then here, in the `apply-project-standards` skill and in `standards-check`, so a repo never gets two opposite instructions.
+`~/projects/CLAUDE.md` points a repo without a vendored copy to those rules, and adds only what they leave out, such as the shared feedback form. Claude Code reads `CLAUDE.md` files in parent directories, so every session in a project picks it up. Like `~/.claude/CLAUDE.md`, it is rewritten on every boot from `files/projects-CLAUDE.md`: change it there. Detail for one repo goes in that repo's own `AGENTS.md`.
 
 | Standard | Why |
 |---|---|
@@ -584,7 +584,7 @@ The standards follow [prule/engineering-rules](https://github.com/prule/engineer
 
 These are instructions to Claude, not checks. Nothing enforces them in an existing repo until its build is set up this way.
 
-**Applying them to a repo.** In a Claude Code session in the repo, say "apply project standards". That runs the `apply-project-standards` skill, which `dev.yaml` installs into `~/.claude/skills` on every boot. It runs `standards-check`, fixes each gap with a fixed recipe (`./run`, the Gradle plugin setup, the `package.json` scripts, hooks, `renovate.json`), gets the build green after each part, and reports what it changed. When a new checker finds many existing violations, it stops and asks rather than fixing hundreds of lines or turning the checker off. It asks before changing GitHub settings and does not commit unless asked. The skill holds only the recipes; the rules stay in `~/projects/CLAUDE.md`. It also migrates a repo off the older tools (ESLint, ktlint, palantir-java-format, SpotBugs, Maven), which `standards-check` reports as gaps.
+**Applying them to a repo.** In a Claude Code session in the repo, say "apply project standards". That runs the `apply-project-standards` skill, which `dev.yaml` installs into `~/.claude/skills` on every boot. It runs `standards-check`, fixes each gap with a fixed recipe (`./run`, the Gradle plugin setup, the `package.json` scripts, hooks, `renovate.json`), gets the build green after each part, and reports what it changed. When a new checker finds many existing violations, it stops and asks rather than fixing hundreds of lines or turning the checker off. It asks before changing GitHub settings and does not commit unless asked. The skill holds only the recipes; the rules stay in `engineering-rules`. It also migrates a repo off the older tools (ESLint, ktlint, palantir-java-format, SpotBugs, Maven), which `standards-check` reports as gaps.
 
 **Checking a repo.** `standards-check` (in the VM's `PATH`) lists one gap per line and exits 1 if there are any. It is read-only, so it is also a quick way to see how far a repo is from the standards:
 

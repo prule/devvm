@@ -1,7 +1,7 @@
 ---
 name: apply-project-standards
 description: >
-  Bring one repo in line with the standards in ~/projects/CLAUDE.md: AGENTS.md, ./run,
+  Bring one repo in line with the engineering rules: AGENTS.md, ./run,
   lint and format inside test/verify, Spotless, Error Prone, NullAway, PMD,
   detekt, CPD, oxlint, jscpd, pinned deps, Renovate, hooks,
   shellcheck/hadolint, push protection. Use when asked to
@@ -10,7 +10,7 @@ description: >
 
 # Apply project standards
 
-The rules are in `~/projects/CLAUDE.md`, which follows the engineering rules (`docs/rules/rules/` in a repo that vendors them, otherwise `~/projects/current/engineering-rules/rules/`). This skill is the recipe for meeting them in the current repo. It does not restate them. Never edit or format the vendored `docs/rules/`.
+The rules are the engineering rules (`docs/rules/rules/` in a repo that vendors them, otherwise `~/projects/current/engineering-rules/rules/`), plus the few additions in `~/projects/CLAUDE.md`. This skill is the recipe for meeting them in the current repo. It does not restate them. Never edit or format the vendored `docs/rules/`.
 
 ## Steps
 
