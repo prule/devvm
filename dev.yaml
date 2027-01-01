@@ -191,7 +191,7 @@ param:
   SONAR_SCANNER_VERSION: "8.2.0.6438"
   # MkDocs with the Material theme, for docs sites such as project-setup's.
   # renovate: datasource=pypi depName=mkdocs-material
-  MKDOCS_MATERIAL_VERSION: "9.8.2"
+  MKDOCS_MATERIAL_VERSION: "9.8.3"
   # graphify, which turns a repo into a knowledge graph for Claude Code
   # (/graphify). The PyPI name has two y's; other graphify* packages there
   # are not the same project.
