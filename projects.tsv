@@ -5,11 +5,14 @@
 # Routes in caddy.sh that no row claims (sonar, say) still get a panel.
 # Rows with no dev names (apps, libraries, tools) go under "Other projects".
 
+countdown-backend	countdown-backend	https://mycountdownto.com/	prule/countdown-backend
 home-fleet	home-fleet	https://homefleet-88v.pages.dev/	prule/home-fleet
 intentionhorizon	intentionhorizon	https://intention.vamonossoftware.com/	prule/intentionhorizon
 leave-planner	leave-planner	https://leaveplanner.vamonossoftware.com/	prule/leave-planner
 pauls-blog	hugo	https://prule.github.io/pauls-blog/	prule/pauls-blog
 portfolio	portfolio	https://portfolio.vamonossoftware.com/	prule/portfolio
+project-setup	project-setup	https://prule.github.io/project-setup/	prule/project-setup
+quotes	quotes	https://www.dailymotivationquotes.com/	prule/quotes
 rss-reader	rss-reader	https://rss.vamonossoftware.com/	prule/rss-reader
 rubikscube	rubikscube,rubikscube-3d	https://rubik-hypercube.pages.dev/	prule/rubikscube
 strength	strength	https://strength.vamonossoftware.com/	prule/strength
@@ -29,4 +32,5 @@ logbook			prule/logbook
 macos-utilities			prule/macos-utilities
 markdown-navigator			prule/markdown-navigator
 script-runner			prule/script-runner
+strength-programs		https://strengthtraining.vamonossoftware.com/	prule/strength-programs
 supabase-local-platform			prule/supabase-local-platform

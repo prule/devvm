@@ -57,6 +57,15 @@ http://video-aggregator.devvm {
 http://portfolio.devvm {
 	reverse_proxy localhost:8789
 }
+http://countdown-backend.devvm {
+	reverse_proxy localhost:8888
+}
+http://project-setup.devvm {
+	reverse_proxy localhost:8000
+}
+http://quotes.devvm {
+	reverse_proxy localhost:4173
+}
 CADDY
 caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile > /dev/null 2>&1 \
   || { echo "! Caddyfile invalid — run: caddy validate --config /etc/caddy/Caddyfile"; exit 0; }
