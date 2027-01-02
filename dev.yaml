@@ -209,7 +209,7 @@ param:
   BETTERLEAKS_VERSION: "1.10.1"
   # hadolint, the Dockerfile linter ~/projects/CLAUDE.md asks for.
   # renovate: datasource=github-releases depName=hadolint/hadolint extractVersion=^v(?<version>.*)$
-  HADOLINT_VERSION: "2.15.1"
+  HADOLINT_VERSION: "2.19.0"
   # The dev database (container), and the major of the psql client too. A
   # major bump needs a rebuild: Postgres data directories do not carry across
   # majors without a dump and restore.
